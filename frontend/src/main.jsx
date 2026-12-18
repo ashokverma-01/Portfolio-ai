@@ -5,6 +5,7 @@ import BlogPage from './pages/BlogPage.jsx';
 import ContactPage from './pages/ContactPage.jsx';
 import WorkPage from './pages/WorkPage.jsx';
 import PortfolioChat from './components/PortfolioChat.jsx';
+import { useVisitorTracker } from './utils/visitorTracker.js';
 import './navigation-loader.css';
 
 const AdminApp = React.lazy(() => import('../../admin/src/pages/AdminApp.jsx'));
@@ -18,6 +19,7 @@ const pageForPath = (pathname) => {
 
 function PortfolioApp() {
   const [page, setPage] = React.useState(() => pageForPath(window.location.pathname));
+  useVisitorTracker(page);
   const [loader, setLoader] = React.useState({ visible: true, leaving: false, progress: 0 });
   const timers = React.useRef({ progress: null, exit: null, hide: null });
 

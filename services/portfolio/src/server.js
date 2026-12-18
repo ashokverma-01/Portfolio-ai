@@ -8,6 +8,7 @@ app.use('/whatsapp', require('./routes/whatsapp'));
 app.use('/projects', require('./routes/projects'));
 app.use('/blogs', require('./routes/blogs'));
 app.use('/stats', require('./routes/stats'));
+app.use('/analytics', require('./routes/analytics'));
 app.use('/', require('./routes/visitorPhotos'));
 attachErrorHandler(app);
 connectDB('portfolio').then(async () => {

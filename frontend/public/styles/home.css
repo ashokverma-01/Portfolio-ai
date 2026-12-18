@@ -95,13 +95,25 @@
         /* Top Header inside Left Glass Panel */
         .panel-header {
             padding: 1.35rem 1.75rem;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            border-bottom: none;
+            position: relative;
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 0.75rem;
             flex-wrap: wrap;
             min-height: 5.5rem;
+        }
+
+        .panel-header::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            width: 100vw;
+            height: 1px;
+            background: rgba(255, 255, 255, 0.08);
+            pointer-events: none;
         }
 
         @media (min-width: 640px) {

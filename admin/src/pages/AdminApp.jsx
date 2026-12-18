@@ -6,6 +6,7 @@ import AdminNavigation from '../components/AdminNavigation.jsx';
 import HeroPortraitManager from '../components/HeroPortraitManager.jsx';
 import ChatInbox from '../components/ChatInbox.jsx';
 import WhatsAppPanel from '../components/WhatsAppPanel.jsx';
+import VisitorInsights from '../components/VisitorInsights.jsx';
 import VisitorPhotoGallery from '../components/VisitorPhotoGallery.jsx';
 import { navItems, blankProject, blankArticle, getId, formatDate } from '../config/adminContent.js';
 import { requestAdminApi, verifyAdminKey } from '../services/adminApi.js';
@@ -203,6 +204,7 @@ export default function AdminApp() {
 
         {activeSection === 'chats' && <ChatInbox apiRequest={apiRequest} refreshing={loading} />}
         {activeSection === 'whatsapp' && <WhatsAppPanel apiRequest={apiRequest} />}
+        {activeSection === 'visitors' && <VisitorInsights apiRequest={apiRequest} />}
         {activeSection === 'overview' && <>
           <div className="admin-stats-grid"><StatCard label="SELECTED PROJECTS" value={projects.length.toString().padStart(2, '0')} meta="LIVE PORTFOLIO ITEMS" /><StatCard label="PUBLISHED ARTICLES" value={articles.length.toString().padStart(2, '0')} meta="JOURNAL ENTRIES" /><StatCard label="OPEN INQUIRIES" value={unreadCount.toString().padStart(2, '0')} meta="AWAITING A RESPONSE" accent /><StatCard label="SITE METRICS" value={Object.keys(stats).length.toString().padStart(2, '0')} meta="CONFIGURED VALUES" /></div>
           <div className="admin-overview-grid">

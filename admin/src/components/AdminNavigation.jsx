@@ -4,7 +4,7 @@ import { navItems } from '../config/adminContent.js';
 
 const icons = {
   overview: 'grid', projects: 'layers', articles: 'journal', inquiries: 'inbox',
-  stats: 'sliders', chats: 'chat', whatsapp: 'phone'
+  stats: 'sliders', chats: 'chat', whatsapp: 'phone', visitors: 'inbox'
 };
 
 export default function AdminNavigation({ activeSection, activeLabel, unreadCount, onSelect }) {

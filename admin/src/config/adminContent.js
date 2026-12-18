@@ -5,7 +5,8 @@ export const navItems = [
   { id: 'inquiries', label: 'Inquiries', mark: '04' },
   { id: 'stats', label: 'Site stats', mark: '05' },
   { id: 'chats', label: 'Chat inbox', mark: '06' },
-  { id: 'whatsapp', label: 'WhatsApp', mark: '07' }
+  { id: 'whatsapp', label: 'WhatsApp', mark: '07' },
+  { id: 'visitors', label: 'Visitors', mark: '08' }
 ];
 
 export const blankProject = {
