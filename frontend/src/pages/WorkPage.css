@@ -11,6 +11,7 @@ body {
 
 .work-page {
   --work-cyan: #38bdf8;
+  overflow-x: clip;
   --work-muted: #92929c;
   display: flex;
   flex-direction: column;
@@ -318,7 +319,7 @@ body {
   }
   .work-header-controls {
     display: grid;
-    grid-template-columns: .8fr 1fr 1.35fr 2.35rem;
+    grid-template-columns: .8fr 1fr 1.35fr 2.7rem;
     align-items: center;
     gap: .4rem;
     width: 100%;
@@ -339,34 +340,57 @@ body {
     transition: background 180ms ease, border-color 180ms ease, transform 180ms ease;
   }
   .work-menu-toggle.is-open { color: #080808; background: var(--work-cyan); transform: none; }
-  .work-menu-toggle:hover, .work-menu-toggle:focus-visible { background: var(--work-cyan); outline: 2px solid var(--work-cyan); outline-offset: 2px; }
+  .work-menu-toggle:hover { background: var(--work-cyan); }
+  .work-menu-toggle:focus-visible { outline: 2px solid var(--work-cyan); outline-offset: 2px; }
   .work-navigation {
-    position: fixed;
-    z-index: 60;
-    top: 5.7rem;
-    right: 0;
-    bottom: auto;
-    left: auto;
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    width: min(64vw, 15rem);
-    max-height: calc(100dvh - 6.5rem);
-    gap: .55rem;
-    padding: .75rem;
+    position: absolute;
+    top: calc(100% + .4rem);
+    right: max(.85rem, env(safe-area-inset-right));
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    width: min(16rem, 100% - 1.7rem);
+    max-height: calc(100dvh - 100% - 1rem - env(safe-area-inset-bottom));
+    gap: .25rem;
+    padding: .5rem;
     overflow-y: auto;
-    border: 1px solid rgba(255, 255, 255, .16);
-    border-right: 0;
-    background: rgba(8, 8, 10, .98);
-    box-shadow: -100vw 0 0 100vw rgba(0, 0, 0, .34);
-    opacity: 1;
+    overscroll-behavior: contain;
+    border-radius: 12px;
+    background: #0e1319;
+    box-shadow: 0 14px 40px #0009;
     visibility: hidden;
-    transform: translateX(calc(100% + 1rem));
-    transition: transform 320ms cubic-bezier(.2,.75,.25,1), visibility 320ms;
+    opacity: 0;
+    transform: translateY(-5px);
+    transition: opacity 150ms ease, transform 150ms ease, visibility 150ms;
   }
-  .work-navigation.is-open { visibility: visible; transform: translateX(0); }
-  .work-navigation a { min-height: 3rem; padding: .7rem .8rem; border: 1px solid rgba(255, 255, 255, .1); font-size: .68rem; letter-spacing: .08em; text-align: left; }
-  .work-navigation a:hover, .work-navigation a.is-current { border-color: var(--work-cyan); }
+  .work-navigation.is-open { visibility: visible; opacity: 1; transform: none; }
+  .work-navigation a {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 46px;
+    padding: .5rem .85rem;
+    border: 1px solid transparent;
+    font-size: .78rem;
+    letter-spacing: .06em;
+    color: #d4dbe3;
+  }
+  .work-navigation a::after {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border: solid currentColor;
+    border-width: 1.5px 1.5px 0 0;
+    transform: rotate(45deg);
+    opacity: .65;
+  }
+  .work-navigation a.is-current {
+    border-color: color-mix(in srgb, var(--work-cyan) 50%, transparent);
+    color: var(--work-cyan);
+    background: color-mix(in srgb, var(--work-cyan) 12%, #0e1319);
+  }
+  .work-navigation a.is-current::after { border: 0; border-radius: 50%; background: currentColor; opacity: 1; }
   .work-main { width: min(calc(100% - 2rem), 38rem); padding-top: 1.5rem; }
   .work-intro { align-items: flex-start; flex-direction: column; gap: .9rem; margin-bottom: 1.2rem; }
   .work-intro h1 { font-size: clamp(3rem, 13vw, 4.6rem); }
@@ -397,12 +421,12 @@ body {
   .work-navigation { justify-self: stretch; justify-content: space-between; }
 }
 
-@media (max-width: 380px) {
-  .work-navigation { width: min(64vw, 15rem); }
+@media (min-width: 480px) and (max-width: 760px) and (max-height: 400px) {
+  .work-navigation { width: min(21rem, 100% - 1.7rem); grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .work-card, .work-card::before, .work-card-mark, .work-navigation a, .work-filters button {
+  .work-card, .work-card::before, .work-card-mark, .work-navigation, .work-navigation a, .work-filters button {
     animation: none !important;
     transition: none !important;
   }

@@ -3,6 +3,7 @@ const express = require('express');
 const helmet = require('helmet');
 const cors = require('cors');
 const { createProxyMiddleware } = require('http-proxy-middleware');
+const { createHealthCheck } = require('./health');
 
 const app = express();
 const serviceTargets = {
@@ -12,18 +13,13 @@ const serviceTargets = {
 };
 
 app.disable('x-powered-by');
+if (process.env.TRUSTED_PROXY) app.set('trust proxy', process.env.TRUSTED_PROXY);
 app.use(helmet());
 app.use(cors({ origin: (process.env.CLIENT_URL || 'http://localhost:5173').split(',').map((value) => value.trim()) }));
+const checkHealth = createHealthCheck(serviceTargets);
 app.get('/api/health', async (req, res) => {
-  const checks = await Promise.all(Object.entries(serviceTargets).map(async ([name, target]) => {
-    try {
-      const response = await fetch(`${target}/health`, { signal: AbortSignal.timeout(2500) });
-      return [name, response.ok ? 'online' : 'degraded'];
-    } catch {
-      return [name, 'offline'];
-    }
-  }));
-  const services = Object.fromEntries(checks);
+  res.set('Cache-Control', 'no-store');
+  const services = await checkHealth();
   const healthy = Object.values(services).every((status) => status === 'online');
   res.status(healthy ? 200 : 503).json({ success: healthy, service: 'portfolio-api-gateway', services, timestamp: new Date().toISOString() });
 });
@@ -40,9 +36,12 @@ app.use('/api', createProxyMiddleware({
   proxyTimeout: 15000,
   timeout: 15000,
   on: {
+    proxyReq: (proxyReq, req) => {
+      proxyReq.setHeader('x-forwarded-for', req.ip);
+    },
     error: (error, req, res) => {
-      console.error(`[gateway] ${req.method} ${req.url}: ${error.message}`);
-      if (!res.headersSent) res.status(503).json({ success: false, error: 'Requested service is unavailable.' });
+      console.error(`[gateway] ${req.method} ${req.path}: ${error.code || 'proxy error'}`);
+      if (!res.headersSent) res.status(503).set('Retry-After', '1').json({ success: false, error: 'Requested service is unavailable.' });
     }
   }
 }));
@@ -50,7 +49,7 @@ app.use('/api', createProxyMiddleware({
 app.use((req, res) => res.status(404).json({ success: false, error: 'Route not found.' }));
 
 const port = Number(process.env.GATEWAY_PORT) || 3000;
-const server = app.listen(port, '0.0.0.0', () => console.log(`[gateway] listening on ${port}`));
+const server = app.listen(port, process.env.GATEWAY_HOST || '0.0.0.0', () => console.log(`[gateway] listening on ${port}`));
 server.on('error', (error) => {
   if (error.code === 'EADDRINUSE') console.error(`[gateway] port ${port} is already in use. Stop its existing process or set GATEWAY_PORT in .env.`);
   else console.error(`[gateway] failed to listen: ${error.message}`);

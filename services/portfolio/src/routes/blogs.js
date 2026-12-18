@@ -29,4 +29,33 @@ router.post('/', requireAdmin, async (req, res, next) => {
     res.status(201).json({ success: true, id: blog.id, slug: blog.slug });
   } catch (e) { next(e); }
 });
+
+router.put('/:id', requireAdmin, async (req, res, next) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ success: false, error: 'Invalid article ID.' });
+    const title = String(req.body.title || '').trim();
+    const content = String(req.body.content || '').trim();
+    if (!title || !content) return res.status(400).json({ success: false, error: 'Title and content are required.' });
+    const slug = String(req.body.slug || title).toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    const blog = await Blog.findByIdAndUpdate(req.params.id, {
+      ...req.body,
+      title,
+      content,
+      slug,
+      excerpt: String(req.body.excerpt || content.slice(0, 160)).trim()
+    }, { returnDocument: 'after', runValidators: true });
+    if (!blog) return res.status(404).json({ success: false, error: 'Article not found.' });
+    res.json({ success: true, blog: { id: blog.id, slug: blog.slug } });
+  } catch (e) { next(e); }
+});
+
+router.delete('/:id', requireAdmin, async (req, res, next) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ success: false, error: 'Invalid article ID.' });
+    const blog = await Blog.findByIdAndDelete(req.params.id);
+    if (!blog) return res.status(404).json({ success: false, error: 'Article not found.' });
+    res.json({ success: true, message: 'Article deleted.' });
+  } catch (e) { next(e); }
+});
+
 module.exports = router;

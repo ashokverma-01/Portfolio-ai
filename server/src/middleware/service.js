@@ -10,15 +10,29 @@ function createServiceApp() {
     .split(',').map((origin) => origin.trim());
 
   app.disable('x-powered-by');
+  // Only the local gateway supplies the client address used by the limiters.
+  app.set('trust proxy', 'loopback');
   app.use(helmet());
   app.use(cors({ origin: allowedOrigins, methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'] }));
   app.use(express.json({ limit: '7mb' }));
-  app.use(rateLimit({ windowMs: 15 * 60 * 1000, limit: 300, standardHeaders: 'draft-7', legacyHeaders: false }));
+  app.use(rateLimit({
+    windowMs: 15 * 60 * 1000, limit: 300, standardHeaders: 'draft-7', legacyHeaders: false,
+    // Frequent presence heartbeats have their own per-minute limiter.
+    skip: req => (req.method === 'GET' && req.path === '/health') ||
+      (req.method === 'POST' && req.path === '/chat/presence')
+  }));
   app.use((req, res, next) => {
     res.setHeader('Cache-Control', 'no-store');
     next();
   });
   return app;
+}
+
+function databaseHealth(service) {
+  return (_req, res) => {
+    const connected = require('mongoose').connection.readyState === 1;
+    res.status(connected ? 200 : 503).json({ success: connected, service });
+  };
 }
 
 function attachErrorHandler(app) {
@@ -40,7 +54,7 @@ function attachErrorHandler(app) {
 
 function startService(app, serviceName, defaultPort) {
   const port = Number(process.env[`${serviceName.toUpperCase()}_SERVICE_PORT`]) || defaultPort;
-  const server = app.listen(port, '0.0.0.0', () => console.log(`[${serviceName}] listening on ${port}`));
+  const server = app.listen(port, process.env.SERVICE_HOST || '127.0.0.1', () => console.log(`[${serviceName}] listening on ${port}`));
   server.on('error', (error) => {
     if (error.code === 'EADDRINUSE') console.error(`[${serviceName}] port ${port} is already in use. Stop its existing process or set ${serviceName.toUpperCase()}_SERVICE_PORT in .env.`);
     else console.error(`[${serviceName}] failed to listen: ${error.message}`);
@@ -57,4 +71,4 @@ function startService(app, serviceName, defaultPort) {
   return server;
 }
 
-module.exports = { createServiceApp, attachErrorHandler, startService };
+module.exports = { createServiceApp, databaseHealth, attachErrorHandler, startService };

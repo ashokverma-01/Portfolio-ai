@@ -4,7 +4,10 @@ import HomePage from './pages/HomePage.jsx';
 import BlogPage from './pages/BlogPage.jsx';
 import ContactPage from './pages/ContactPage.jsx';
 import WorkPage from './pages/WorkPage.jsx';
+import PortfolioChat from './components/PortfolioChat.jsx';
 import './navigation-loader.css';
+
+const AdminApp = React.lazy(() => import('../../admin/src/pages/AdminApp.jsx'));
 
 const pageForPath = (pathname) => {
   if (/\/blog(?:\.html)?\/?$/i.test(pathname)) return 'blog';
@@ -13,7 +16,7 @@ const pageForPath = (pathname) => {
   return 'home';
 };
 
-function App() {
+function PortfolioApp() {
   const [page, setPage] = React.useState(() => pageForPath(window.location.pathname));
   const [loader, setLoader] = React.useState({ visible: true, leaving: false, progress: 0 });
   const timers = React.useRef({ progress: null, exit: null, hide: null });
@@ -92,7 +95,7 @@ function App() {
   else currentPage = <HomePage />;
 
   return <>
-    {currentPage}
+    <PortfolioChat page={page}>{currentPage}</PortfolioChat>
     {loader.visible && <div className={`route-loader${loader.leaving ? ' is-leaving' : ''}`} role="status" aria-live="polite" aria-label={`Loading page, ${loader.progress}%`}>
       <div className="route-loader-top"><span>INITIALIZING_ENGINE</span><span>AV SOFTWARE</span></div>
       <div className="route-loader-center">
@@ -102,6 +105,13 @@ function App() {
       </div>
     </div>}
   </>;
+}
+
+function App() {
+  if (/^\/admin(?:\/.*)?$/i.test(window.location.pathname)) {
+    return <React.Suspense fallback={<div className="admin-loading-screen">LOADING CONTROL PANEL…</div>}><AdminApp /></React.Suspense>;
+  }
+  return <PortfolioApp />;
 }
 
 createRoot(document.getElementById('root')).render(<App />);

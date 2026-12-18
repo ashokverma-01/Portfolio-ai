@@ -4,6 +4,9 @@ const mongoose = require('mongoose');
 const Inquiry = require('../models/Inquiry');
 const requireAdmin = require('../../../../server/src/middleware/adminAuth');
 const router = express.Router();
+router.get('/verify', requireAdmin, (_req, res) => {
+  res.json({ success: true, verified: true });
+});
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 router.get('/', requireAdmin, async (req, res, next) => {
   try {
@@ -33,7 +36,7 @@ async function update(req, res, next) {
   try {
     if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ success: false, error: 'Invalid inquiry ID.' });
     if (!['unread', 'contacted', 'archived'].includes(req.body.status)) return res.status(400).json({ success: false, error: 'Invalid status.' });
-    const row = await Inquiry.findByIdAndUpdate(req.params.id, { status: req.body.status }, { new: true, runValidators: true });
+    const row = await Inquiry.findByIdAndUpdate(req.params.id, { status: req.body.status }, { returnDocument: 'after', runValidators: true });
     if (!row) return res.status(404).json({ success: false, error: 'Inquiry not found.' });
     res.json({ success: true, message: `Inquiry status updated to ${row.status}.` });
   } catch (e) { next(e); }

@@ -13,7 +13,8 @@ function getCloudinary() {
     api_secret: process.env.CLOUDINARY_API_SECRET || fromUrl.api_secret,
     secure: true
   };
-  if (!config.cloud_name || !config.api_key || !config.api_secret) return null;
+  const isConfiguredValue = (value) => Boolean(value && !/(your_|replace_|example|placeholder|change_me|<.*>)/i.test(value));
+  if (![config.cloud_name, config.api_key, config.api_secret].every(isConfiguredValue)) return null;
   cloudinary.config(config);
   return cloudinary;
 }

@@ -2,9 +2,20 @@
   "name": "studio-dev-portfolio-mern",
   "version": "2.0.0",
   "private": true,
-  "workspaces": ["frontend", "server", "services/portfolio", "services/contact", "services/media"],
+  "workspaces": [
+    "frontend",
+    "server",
+    "services/portfolio",
+    "services/contact",
+    "services/media"
+  ],
   "scripts": {
-    "dev": "concurrently -k -n web,gateway,portfolio,contact,media \"npm:dev:web\" \"npm:dev:gateway\" \"npm:dev:portfolio\" \"npm:dev:contact\" \"npm:dev:media\"",
+    "dev": "node scripts/dev.js",
+    "test": "node --test server/test/*.test.js services/portfolio/test/*.test.js",
+    "test:load": "node scripts/load-test.js",
+    "check:production": "node scripts/check-production.js",
+    "whatsapp:link": "node --use-system-ca scripts/link-whatsapp.js",
+    "chat:model": "node --use-system-ca scripts/setup-chat-model.js",
     "dev:web": "vite --config frontend/vite.config.js --host 0.0.0.0",
     "dev:gateway": "node --watch server/src/server.js",
     "dev:portfolio": "node --watch services/portfolio/src/server.js",
@@ -16,9 +27,12 @@
     "start:portfolio": "node services/portfolio/src/server.js",
     "start:contact": "node services/contact/src/server.js",
     "start:media": "node services/media/src/server.js",
-    "migrate:sqlite": "node scripts/migrate-sqlite.js"
+    "migrate:sqlite": "node scripts/migrate-sqlite.js",
+    "chat:ingest": "node scripts/ingest-portfolio-knowledge.js"
   },
   "dependencies": {
+    "@huggingface/transformers": "4.3.2",
+    "baileys": "7.2.4",
     "cloudinary": "^2.5.1",
     "concurrently": "^9.1.2",
     "cors": "^2.8.5",
@@ -27,11 +41,17 @@
     "express-rate-limit": "^7.5.0",
     "helmet": "^8.0.0",
     "http-proxy-middleware": "^3.0.3",
-    "mongoose": "^8.9.5",
+    "libphonenumber-js": "^1.12.0",
+    "mongoose": "9.13.6",
     "multer": "^2.5.0",
+    "openai": "^7.62.0",
+    "qrcode": "^1.5.4",
+    "qrcode-terminal": "0.12.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "vite": "^6.0.7"
   },
-  "engines": { "node": ">=20" }
+  "engines": {
+    "node": ">=20.19.0"
+  }
 }
