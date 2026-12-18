@@ -95,13 +95,25 @@
         /* Top Header inside Left Glass Panel */
         .panel-header {
             padding: 1.35rem 1.75rem;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            border-bottom: none;
+            position: relative;
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 0.75rem;
             flex-wrap: wrap;
             min-height: 5.5rem;
+        }
+
+        .panel-header::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            width: 100vw;
+            height: 1px;
+            background: rgba(255, 255, 255, 0.08);
+            pointer-events: none;
         }
 
         @media (min-width: 640px) {
@@ -874,6 +886,7 @@
                 display: grid;
                 grid-template-columns: repeat(2, minmax(0, 1fr));
                 gap: 0.55rem;
+                padding-right: calc(60px + env(safe-area-inset-right, 0px));
             }
 
             .hero-actions .btn-primary,
@@ -1375,6 +1388,38 @@
         .modal-close:hover {
             background: #ffffff;
             color: #080808;
+        }
+
+        @media (max-width: 639px) {
+            #modal-contact .modal-head {
+                gap: 0.75rem;
+            }
+
+            #modal-contact .modal-close {
+                position: relative;
+                flex: 0 0 44px;
+                height: 44px;
+                padding: 0;
+                font-size: 0;
+                border-radius: 8px;
+            }
+
+            #modal-contact .modal-close::before,
+            #modal-contact .modal-close::after {
+                content: "";
+                position: absolute;
+                inset: 0;
+                margin: auto;
+                width: 20px;
+                height: 2px;
+                border-radius: 1px;
+                background: currentColor;
+                transform: rotate(45deg);
+            }
+
+            #modal-contact .modal-close::after {
+                transform: rotate(-45deg);
+            }
         }
 
         /* Filter Tabs */

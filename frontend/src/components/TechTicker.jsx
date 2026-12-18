@@ -14,7 +14,7 @@ function TickerSegment() {
       <strong>FRAPPE / ERPNEXT</strong>
       <span>·</span>
       <span>BACKEND</span>
-      <strong>NODE.JS / SQLITE</strong>
+      <strong>NODE.JS / MONGODB</strong>
       <span>·</span>
     </div>
   );
@@ -28,7 +28,7 @@ export default function TechTicker() {
         <TickerSegment />
       </div>
       <span className="site-ticker-accessible">
-        Availability open. Rendering WebGL and Three.js. Core technology Frappe and ERPNext. Backend Node.js and SQLite.
+        Availability open. Rendering WebGL and Three.js. Core technology Frappe and ERPNext. Backend Node.js and MongoDB.
       </span>
     </footer>
   );

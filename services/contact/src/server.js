@@ -1,8 +1,8 @@
 require('../../../server/src/config/loadEnv');
 const connectDB = require('../../../server/src/config/db');
-const { createServiceApp, attachErrorHandler, startService } = require('../../../server/src/middleware/service');
+const { createServiceApp, databaseHealth, attachErrorHandler, startService } = require('../../../server/src/middleware/service');
 const app = createServiceApp();
-app.get('/health', (req, res) => res.json({ success: true, service: 'contact' }));
+app.get('/health', databaseHealth('contact'));
 app.use('/contact', require('./routes/contact'));
 attachErrorHandler(app);
 connectDB('contact').then(() => startService(app, 'contact', 5002))

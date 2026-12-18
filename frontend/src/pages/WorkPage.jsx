@@ -1,6 +1,7 @@
 import React from 'react';
 import './WorkPage.css';
-import TechTicker from '../components/TechTicker.jsx';
+import polishStylesheetUrl from '../portfolio-polish-url.js';
+import PortfolioFooter from '../components/PortfolioFooter.jsx';
 
 const fallbackProjects = [
   {
@@ -77,6 +78,33 @@ export default function WorkPage() {
   const [activeFilter, setActiveFilter] = React.useState('all');
   const [source, setSource] = React.useState('sample');
   const [menuOpen, setMenuOpen] = React.useState(false);
+  const toggleRef = React.useRef(null);
+  const navRef = React.useRef(null);
+
+  React.useEffect(() => {
+    if (!menuOpen) return;
+    const desktop = window.matchMedia('(min-width: 761px)');
+    const close = () => setMenuOpen(false);
+    const outside = event => {
+      if (!navRef.current?.contains(event.target) && !toggleRef.current?.contains(event.target)) close();
+    };
+    const escape = event => {
+      if (event.key !== 'Escape') return;
+      close();
+      toggleRef.current?.focus();
+    };
+    document.addEventListener('pointerdown', outside);
+    document.addEventListener('focusin', outside);
+    document.addEventListener('keydown', escape);
+    desktop.addEventListener('change', close);
+    return () => {
+      document.removeEventListener('pointerdown', outside);
+      document.removeEventListener('focusin', outside);
+      document.removeEventListener('keydown', escape);
+      desktop.removeEventListener('change', close);
+    };
+  }, [menuOpen]);
+
   const [fxEnabled, setFxEnabled] = React.useState(true);
   const [themeIndex, setThemeIndex] = React.useState(() => {
     const saved = Number.parseInt(window.localStorage.getItem('studio-theme-index') || '0', 10);
@@ -85,6 +113,11 @@ export default function WorkPage() {
 
   React.useEffect(() => {
     document.title = 'SELECTED WORK — AV SOFTWARE';
+    const stylesheet = document.createElement('link');
+    stylesheet.rel = 'stylesheet';
+    stylesheet.href = polishStylesheetUrl;
+    document.head.appendChild(stylesheet);
+    return () => stylesheet.remove();
   }, []);
 
   React.useEffect(() => {
@@ -143,11 +176,17 @@ export default function WorkPage() {
             UPLOAD PHOTO
           </label>
           <input id="work-photo-upload" className="work-file-input" type="file" accept="image/*" onChange={applyPhoto} />
-          <button className={`work-menu-toggle${menuOpen ? ' is-open' : ''}`} type="button" aria-label={menuOpen ? 'Close navigation' : 'Open navigation'} aria-expanded={menuOpen} aria-controls="work-page-navigation" onClick={() => setMenuOpen((open) => !open)}>
-            <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="2" y="2" width="4.5" height="4.5" rx="1" /><rect x="9.5" y="2" width="4.5" height="4.5" rx="1" /><rect x="2" y="9.5" width="4.5" height="4.5" rx="1" /><rect x="9.5" y="9.5" width="4.5" height="4.5" rx="1" /></svg>
+          <button ref={toggleRef} className={`work-menu-toggle${menuOpen ? ' is-open' : ''}`} type="button" aria-label={menuOpen ? 'Close navigation' : 'Open navigation'} aria-expanded={menuOpen} aria-controls="work-page-navigation" onClick={() => setMenuOpen((open) => !open)}>
+            {menuOpen ? (
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                <path d="M5 5l14 14M19 5 5 19" />
+              </svg>
+            ) : (
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="2" y="2" width="4.5" height="4.5" rx="1" /><rect x="9.5" y="2" width="4.5" height="4.5" rx="1" /><rect x="2" y="9.5" width="4.5" height="4.5" rx="1" /><rect x="9.5" y="9.5" width="4.5" height="4.5" rx="1" /></svg>
+            )}
           </button>
         </div>
-        <nav id="work-page-navigation" className={`work-navigation${menuOpen ? ' is-open' : ''}`} aria-label="Main navigation">
+        <nav ref={navRef} id="work-page-navigation" className={`work-navigation${menuOpen ? ' is-open' : ''}`} aria-label="Main navigation">
           <a href="/">[1] HOME</a>
           <a className="is-current" href="/work" aria-current="page">[2] WORK</a>
           <a href="/blog">[3] BLOG</a>
@@ -197,7 +236,7 @@ export default function WorkPage() {
           <a href="/contact">START A PROJECT <span aria-hidden="true">↗</span></a>
         </footer>
       </main>
-      <TechTicker />
+      <PortfolioFooter />
     </div>
   );
 }
