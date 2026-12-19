@@ -48,7 +48,7 @@ app.use('/api', createProxyMiddleware({
 
 app.use((req, res) => res.status(404).json({ success: false, error: 'Route not found.' }));
 
-const port = Number(process.env.GATEWAY_PORT) || 3000;
+const port = Number(process.env.GATEWAY_PORT || process.env.PORT) || 3000;
 const server = app.listen(port, process.env.GATEWAY_HOST || '0.0.0.0', () => console.log(`[gateway] listening on ${port}`));
 server.on('error', (error) => {
   if (error.code === 'EADDRINUSE') console.error(`[gateway] port ${port} is already in use. Stop its existing process or set GATEWAY_PORT in .env.`);
