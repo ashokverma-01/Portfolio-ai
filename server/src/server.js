@@ -46,6 +46,14 @@ app.use('/api', createProxyMiddleware({
   }
 }));
 
+const fs = require('node:fs');
+const path = require('node:path');
+const distDir = path.resolve(__dirname, '../../frontend/dist');
+if (fs.existsSync(path.join(distDir, 'index.html'))) {
+  app.use(express.static(distDir));
+  app.get(/^\/(?!api(?:\/|$)).*/, (_req, res) => res.sendFile(path.join(distDir, 'index.html')));
+}
+
 app.use((req, res) => res.status(404).json({ success: false, error: 'Route not found.' }));
 
 const port = Number(process.env.GATEWAY_PORT || process.env.PORT) || 3000;
