@@ -14,7 +14,7 @@ const serviceTargets = {
 
 app.disable('x-powered-by');
 if (process.env.TRUSTED_PROXY) app.set('trust proxy', process.env.TRUSTED_PROXY);
-app.use(helmet());
+app.use(helmet({ contentSecurityPolicy: false }));
 app.use(cors({ origin: (process.env.CLIENT_URL || 'http://localhost:5173').split(',').map((value) => value.trim()) }));
 const checkHealth = createHealthCheck(serviceTargets);
 app.get('/api/health', async (req, res) => {
