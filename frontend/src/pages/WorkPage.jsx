@@ -62,12 +62,12 @@ function WorkCard({ project, index }) {
         <span className="work-card-mark" aria-hidden="true">↗</span>
       </div>
       {project.image_url && (
-        <div style={{ width: '100%', height: '190px', borderRadius: '10px', overflow: 'hidden', border: '1px solid rgba(255,255,255,0.08)', marginBottom: '0.85rem', background: '#070b12' }}>
+        <div style={{ width: '100%', aspectRatio: '16 / 10', borderRadius: '10px', overflow: 'hidden', border: '1px solid rgba(255,255,255,0.08)', marginBottom: '0.85rem', background: '#070b12', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           <img
             src={project.image_url}
             alt={project.name}
             loading="lazy"
-            style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+            style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block' }}
           />
         </div>
       )}
