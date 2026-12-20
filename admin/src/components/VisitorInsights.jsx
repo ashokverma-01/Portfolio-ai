@@ -96,7 +96,7 @@ export default function VisitorInsights({ apiRequest }) {
       {error && <div role="alert" className="admin-alert is-error">{error}</div>}
 
       {summary && (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: '0.75rem' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: isMobile ? 'repeat(2, minmax(0, 1fr))' : 'repeat(4, minmax(0, 1fr))', gap: '0.65rem' }}>
           <div className="admin-stat-card" style={{ padding: '0.9rem', borderRadius: '10px', border: '1px solid rgba(255,255,255,0.08)' }}>
             <div style={{ fontSize: '0.75rem', opacity: 0.65 }}>TOTAL SESSIONS</div>
             <div style={{ fontSize: '1.5rem', fontWeight: 700 }}>{summary.totalSessions}</div>
