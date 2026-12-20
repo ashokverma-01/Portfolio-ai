@@ -61,6 +61,16 @@ function WorkCard({ project, index }) {
         <span className="work-card-category">{project.tag || 'SYSTEM ARCHITECTURE'}</span>
         <span className="work-card-mark" aria-hidden="true">↗</span>
       </div>
+      {project.image_url && (
+        <div style={{ width: '100%', height: '190px', borderRadius: '10px', overflow: 'hidden', border: '1px solid rgba(255,255,255,0.08)', marginBottom: '0.85rem', background: '#070b12' }}>
+          <img
+            src={project.image_url}
+            alt={project.name}
+            loading="lazy"
+            style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+          />
+        </div>
+      )}
       <div className="work-card-body">
         <h2>{project.name}</h2>
         <p>{project.summary}</p>
