@@ -331,3 +331,9 @@ pre,
 .work-card-stack {
   font-family: 'JetBrains Mono', 'DM Mono', monospace;
 }
+
+/* Ensure footer marquee ticker always scrolls smoothly */
+.marquee-track {
+  animation: marqueeScroll 26s linear infinite !important;
+  will-change: transform;
+}
