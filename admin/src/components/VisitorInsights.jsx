@@ -26,7 +26,7 @@ export default function VisitorInsights({ apiRequest }) {
     setError('');
     try {
       const qs = onlyReturning ? '?returning=true' : '';
-      const res = await apiRequest(`/analytics/visitors${qs}`);
+      const res = await apiRequest(`/api/analytics/visitors${qs}`);
       setData({ summary: res.summary || null, sessions: res.sessions || [] });
     } catch (e) {
       setError(e.message || 'Could not load visitor insights.');
@@ -40,7 +40,7 @@ export default function VisitorInsights({ apiRequest }) {
   async function clearLogs() {
     if (!window.confirm('Clear all visitor analytics logs?')) return;
     try {
-      await apiRequest('/analytics/visitors', { method: 'DELETE' });
+      await apiRequest('/api/analytics/visitors', { method: 'DELETE' });
       void load();
     } catch (e) {
       setError(e.message || 'Could not clear logs.');
