@@ -234,7 +234,47 @@ export default function AdminApp() {
     </section>
 
     {projectEditor && <Modal title={projectEditor.isNew ? 'Add project' : 'Edit project'} subtitle="Project details shown in the public selected work section." onClose={() => setProjectEditor(null)} onSubmit={saveProject} submitLabel={projectEditor.isNew ? 'CREATE PROJECT' : 'SAVE PROJECT'} busy={busy}>
-      <div className="admin-form-grid"><Field label="PROJECT NAME" value={projectEditor.data.name} onChange={(e) => setProjectEditor((s) => ({ ...s, data: { ...s.data, name: e.target.value } }))} required placeholder="Interior Design Studio ERP" /><label className="admin-field"><span>CATEGORY</span><select value={projectEditor.data.category} onChange={(e) => setProjectEditor((s) => ({ ...s, data: { ...s.data, category: e.target.value } }))}><option value="erp">Frappe / ERPNext</option><option value="webgl">WebGL & 3D</option><option value="cloud">Cloud & DevOps</option><option value="fintech">Fintech automation</option><option value="other">Other</option></select></label><Field label="CATEGORY LABEL" value={projectEditor.data.tag} onChange={(e) => setProjectEditor((s) => ({ ...s, data: { ...s.data, tag: e.target.value } }))} placeholder="FRAPPE / ERPNEXT CUSTOM APP" /><Field label="TECH STACK" value={projectEditor.data.tech_stack} onChange={(e) => setProjectEditor((s) => ({ ...s, data: { ...s.data, tech_stack: e.target.value } }))} placeholder="React · Node.js · MongoDB" /><Field label="SUMMARY" value={projectEditor.data.summary} onChange={(e) => setProjectEditor((s) => ({ ...s, data: { ...s.data, summary: e.target.value } }))} multiline rows={4} required placeholder="What the project does…" /><Field label="PUBLISHED METRICS" value={projectEditor.data.metrics} onChange={(e) => setProjectEditor((s) => ({ ...s, data: { ...s.data, metrics: e.target.value } }))} placeholder="60 FPS · 22,000 particles" /><Field label="IMAGE URL" value={projectEditor.data.image_url} onChange={(e) => setProjectEditor((s) => ({ ...s, data: { ...s.data, image_url: e.target.value } }))} placeholder="https://…" /><Field label="DEMO URL" value={projectEditor.data.demo_url} onChange={(e) => setProjectEditor((s) => ({ ...s, data: { ...s.data, demo_url: e.target.value } }))} placeholder="https://…" /><Field label="GITHUB URL" value={projectEditor.data.github_url} onChange={(e) => setProjectEditor((s) => ({ ...s, data: { ...s.data, github_url: e.target.value } }))} placeholder="https://github.com/…" /><Field label="SORT ORDER" type="number" value={projectEditor.data.sort_order} onChange={(e) => setProjectEditor((s) => ({ ...s, data: { ...s.data, sort_order: Number(e.target.value) } }))} /></div>
+      <div className="admin-form-grid"><Field label="PROJECT NAME" value={projectEditor.data.name} onChange={(e) => setProjectEditor((s) => ({ ...s, data: { ...s.data, name: e.target.value } }))} required placeholder="Interior Design Studio ERP" /><label className="admin-field"><span>CATEGORY</span><select value={projectEditor.data.category} onChange={(e) => setProjectEditor((s) => ({ ...s, data: { ...s.data, category: e.target.value } }))}><option value="erp">Frappe / ERPNext</option><option value="webgl">WebGL & 3D</option><option value="cloud">Cloud & DevOps</option><option value="fintech">Fintech automation</option><option value="other">Other</option></select></label><Field label="CATEGORY LABEL" value={projectEditor.data.tag} onChange={(e) => setProjectEditor((s) => ({ ...s, data: { ...s.data, tag: e.target.value } }))} placeholder="FRAPPE / ERPNEXT CUSTOM APP" /><Field label="TECH STACK" value={projectEditor.data.tech_stack} onChange={(e) => setProjectEditor((s) => ({ ...s, data: { ...s.data, tech_stack: e.target.value } }))} placeholder="React · Node.js · MongoDB" /><Field label="SUMMARY" value={projectEditor.data.summary} onChange={(e) => setProjectEditor((s) => ({ ...s, data: { ...s.data, summary: e.target.value } }))} multiline rows={4} required placeholder="What the project does…" /><Field label="PUBLISHED METRICS" value={projectEditor.data.metrics} onChange={(e) => setProjectEditor((s) => ({ ...s, data: { ...s.data, metrics: e.target.value } }))} placeholder="60 FPS · 22,000 particles" /><div className="admin-field" style={{ display: 'grid', gap: '0.45rem' }}>
+  <span>PROJECT IMAGE (CLOUDINARY)</span>
+  <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
+    <label className="admin-button" style={{ cursor: 'pointer' }}>
+      Upload Image
+      <input
+        type="file"
+        accept="image/*"
+        style={{ display: 'none' }}
+        onChange={async (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          setBusy(true);
+          try {
+            const fd = new FormData();
+            fd.append('image', file);
+            const res = await apiRequest('/api/upload', { method: 'POST', body: fd });
+            if (res?.url) {
+              setProjectEditor((s) => ({ ...s, data: { ...s.data, image_url: res.url } }));
+              showNotice('Image uploaded to Cloudinary.');
+            }
+          } catch (err) {
+            showNotice(err.message || 'Image upload failed.', 'error');
+          } finally {
+            setBusy(false);
+            e.target.value = '';
+          }
+        }}
+      />
+    </label>
+    {projectEditor.data.image_url && (
+      <img src={projectEditor.data.image_url} alt="Preview" style={{ width: '56px', height: '38px', objectFit: 'cover', borderRadius: '6px', border: '1px solid rgba(255,255,255,0.12)' }} />
+    )}
+  </div>
+  <input
+    type="text"
+    value={projectEditor.data.image_url}
+    onChange={(e) => setProjectEditor((s) => ({ ...s, data: { ...s.data, image_url: e.target.value } }))}
+    placeholder="https://res.cloudinary.com/..."
+  />
+</div><Field label="DEMO URL" value={projectEditor.data.demo_url} onChange={(e) => setProjectEditor((s) => ({ ...s, data: { ...s.data, demo_url: e.target.value } }))} placeholder="https://…" /><Field label="GITHUB URL" value={projectEditor.data.github_url} onChange={(e) => setProjectEditor((s) => ({ ...s, data: { ...s.data, github_url: e.target.value } }))} placeholder="https://github.com/…" /><Field label="SORT ORDER" type="number" value={projectEditor.data.sort_order} onChange={(e) => setProjectEditor((s) => ({ ...s, data: { ...s.data, sort_order: Number(e.target.value) } }))} /></div>
     </Modal>}
 
     {articleEditor && <Modal title={articleEditor.isNew ? 'Write article' : 'Edit article'} subtitle="Publish a technical journal entry to the public blog." onClose={() => setArticleEditor(null)} onSubmit={saveArticle} submitLabel={articleEditor.isNew ? 'PUBLISH ARTICLE' : 'SAVE ARTICLE'} busy={busy}>
