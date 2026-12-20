@@ -5,6 +5,8 @@ const { rateLimit } = require('express-rate-limit');
 const requireAdmin = require('../../../../server/src/middleware/adminAuth');
 const { saveQuestion, listMessages } = require('../chatStorage');
 const { initialAlert, deliver } = require('../alertDelivery');
+const { generateReply } = require('../assistant');
+const ChatTurn = require('../models/ChatTurn');
 const parseLead = require('../chatLead');
 
 const router = express.Router();
@@ -49,9 +51,19 @@ router.post(['/', '/lead'], chatLimiter, async (req, res) => {
     return res.status(503).json({ success: false, saved: false, error: 'Could not save your message. Please try again.' });
   }
 
+  let reply = null;
+  if (!lead) {
+    try {
+      reply = await generateReply(message);
+      if (reply) await ChatTurn.updateOne({ _id: turn._id }, { $set: { reply } });
+    } catch {
+      reply = null;
+    }
+  }
+
   void deliver(turn).catch(() => console.warn('[portfolio] Could not record WhatsApp status.'));
   if (!lead) support.changed(turn.thread);
-  return res.status(201).json({ success: true, saved: true, mode: turn.mode, reply: null });
+  return res.status(201).json({ success: true, saved: true, mode: turn.mode, reply });
 });
 
 module.exports = router;
