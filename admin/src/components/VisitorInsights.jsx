@@ -15,19 +15,23 @@ function formatTime(value) {
   return d.toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
 }
 
+const PAGE_SIZE = 10;
+
 export default function VisitorInsights({ apiRequest }) {
   const [data, setData] = React.useState({ summary: null, sessions: [] });
   const [loading, setLoading] = React.useState(true);
   const [error, setError] = React.useState('');
   const [onlyReturning, setOnlyReturning] = React.useState(false);
+  const [page, setPage] = React.useState(1);
 
   const load = React.useCallback(async () => {
     setLoading(true);
     setError('');
     try {
-      const qs = onlyReturning ? '?returning=true' : '';
+      const qs = onlyReturning ? '?returning=true&limit=200' : '?limit=200';
       const res = await apiRequest(`/api/analytics/visitors${qs}`);
       setData({ summary: res.summary || null, sessions: res.sessions || [] });
+      setPage(1);
     } catch (e) {
       setError(e.message || 'Could not load visitor insights.');
     } finally {
@@ -48,6 +52,9 @@ export default function VisitorInsights({ apiRequest }) {
   }
 
   const summary = data.summary;
+  const totalPages = Math.max(1, Math.ceil(data.sessions.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const visibleSessions = data.sessions.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
 
   return (
     <section className="admin-panel admin-content-panel" style={{ display: 'grid', gap: '1.25rem' }}>
@@ -124,68 +131,87 @@ export default function VisitorInsights({ apiRequest }) {
         </div>
       )}
 
-      <div style={{ display: 'grid', gap: '0.65rem' }}>
-        {!loading && data.sessions.length === 0 && (
-          <div style={{ padding: '1.5rem', textAlign: 'center', opacity: 0.65 }}>
-            No visitor sessions recorded yet. Open your portfolio site to start tracking.
+      {!loading && data.sessions.length === 0 ? (
+        <div style={{ padding: '1.5rem', textAlign: 'center', opacity: 0.65 }}>
+          No visitor sessions recorded yet. Open your portfolio site to start tracking.
+        </div>
+      ) : (
+        <div style={{ overflowX: 'auto', borderRadius: '10px', border: '1px solid rgba(255,255,255,0.08)' }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.83rem', textAlign: 'left' }}>
+            <thead>
+              <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.1)', background: 'rgba(255,255,255,0.03)', fontSize: '0.72rem', letterSpacing: '0.06em', opacity: 0.75 }}>
+                <th style={{ padding: '0.75rem 0.9rem' }}>VISITOR</th>
+                <th style={{ padding: '0.75rem 0.9rem' }}>SOURCE</th>
+                <th style={{ padding: '0.75rem 0.9rem' }}>LOCATION</th>
+                <th style={{ padding: '0.75rem 0.9rem' }}>DEVICE</th>
+                <th style={{ padding: '0.75rem 0.9rem' }}>PAGES &amp; CLICKS</th>
+                <th style={{ padding: '0.75rem 0.9rem' }}>STAYED</th>
+                <th style={{ padding: '0.75rem 0.9rem' }}>LAST SEEN</th>
+              </tr>
+            </thead>
+            <tbody>
+              {visibleSessions.map((s) => (
+                <tr key={s._id || s.sessionId} style={{ borderBottom: '1px solid rgba(255,255,255,0.06)', verticalAlign: 'top' }}>
+                  <td style={{ padding: '0.75rem 0.9rem', whiteSpace: 'nowrap' }}>
+                    <div style={{ fontWeight: 600 }}>{String(s.visitorId).slice(0, 8)}</div>
+                    <span style={{
+                      display: 'inline-block',
+                      marginTop: '0.25rem',
+                      fontSize: '0.7rem',
+                      padding: '0.12rem 0.45rem',
+                      borderRadius: '999px',
+                      background: s.isReturning ? 'rgba(56, 189, 248, 0.16)' : 'rgba(34, 197, 94, 0.16)',
+                      color: s.isReturning ? '#38bdf8' : '#4ade80'
+                    }}>
+                      {s.isReturning ? `Returning #${s.visitCount}` : 'New'}
+                    </span>
+                  </td>
+                  <td style={{ padding: '0.75rem 0.9rem', whiteSpace: 'nowrap' }}>{s.source || 'Direct'}</td>
+                  <td style={{ padding: '0.75rem 0.9rem', minWidth: '140px' }}>
+                    <div>{s.location?.city || 'Unknown'}, {s.location?.country || 'Unknown'}</div>
+                    {s.location?.isp && <div style={{ fontSize: '0.73rem', opacity: 0.6 }}>{s.location.isp}</div>}
+                  </td>
+                  <td style={{ padding: '0.75rem 0.9rem', minWidth: '150px' }}>
+                    <div>{s.device?.type} · {s.device?.os}</div>
+                    <div style={{ fontSize: '0.73rem', opacity: 0.6 }}>{s.device?.browser}{s.device?.screen ? ` (${s.device.screen})` : ''}</div>
+                  </td>
+                  <td style={{ padding: '0.75rem 0.9rem', minWidth: '220px', maxWidth: '340px' }}>
+                    {s.pages?.length > 0 && (
+                      <div style={{ opacity: 0.85, lineHeight: 1.45 }}>
+                        {s.pages.map((p) => `${p.path} (${formatDuration(p.durationSec)})`).join(' → ')}
+                      </div>
+                    )}
+                    {s.events?.length > 0 && (
+                      <div style={{ fontSize: '0.75rem', color: '#93c5fd', marginTop: '0.25rem' }}>
+                        Clicks: {s.events.map((ev) => ev.label).join(', ')}
+                      </div>
+                    )}
+                  </td>
+                  <td style={{ padding: '0.75rem 0.9rem', whiteSpace: 'nowrap' }}>{formatDuration(s.totalDurationSec)}</td>
+                  <td style={{ padding: '0.75rem 0.9rem', whiteSpace: 'nowrap', opacity: 0.75 }}>{formatTime(s.lastSeenAt)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {data.sessions.length > PAGE_SIZE && (
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
+          <span style={{ fontSize: '0.8rem', opacity: 0.7 }}>
+            Showing {(safePage - 1) * PAGE_SIZE + 1}–{Math.min(safePage * PAGE_SIZE, data.sessions.length)} of {data.sessions.length}
+          </span>
+          <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+            <button type="button" className="admin-button" disabled={safePage <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))}>
+              Prev
+            </button>
+            <span style={{ fontSize: '0.82rem', opacity: 0.85 }}>Page {safePage} / {totalPages}</span>
+            <button type="button" className="admin-button" disabled={safePage >= totalPages} onClick={() => setPage((p) => Math.min(totalPages, p + 1))}>
+              Next
+            </button>
           </div>
-        )}
-        {data.sessions.map((s) => (
-          <div
-            key={s._id || s.sessionId}
-            style={{
-              padding: '0.9rem 1rem',
-              borderRadius: '10px',
-              border: '1px solid rgba(255,255,255,0.08)',
-              background: 'rgba(255,255,255,0.02)',
-              display: 'grid',
-              gap: '0.45rem'
-            }}
-          >
-            <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem', alignItems: 'center' }}>
-              <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', flexWrap: 'wrap' }}>
-                <strong>Visitor {String(s.visitorId).slice(0, 8)}</strong>
-                <span style={{
-                  fontSize: '0.72rem',
-                  padding: '0.15rem 0.5rem',
-                  borderRadius: '999px',
-                  background: s.isReturning ? 'rgba(56, 189, 248, 0.16)' : 'rgba(34, 197, 94, 0.16)',
-                  color: s.isReturning ? '#38bdf8' : '#4ade80'
-                }}>
-                  {s.isReturning ? `Returning · Visit #${s.visitCount}` : 'New Visitor'}
-                </span>
-                <span style={{ fontSize: '0.78rem', opacity: 0.75 }}>Source: <strong>{s.source}</strong></span>
-              </div>
-              <span style={{ fontSize: '0.78rem', opacity: 0.65 }}>
-                {formatTime(s.lastSeenAt)} · Stayed {formatDuration(s.totalDurationSec)}
-              </span>
-            </div>
-
-            <div style={{ fontSize: '0.82rem', opacity: 0.8, display: 'flex', flexWrap: 'wrap', gap: '1rem' }}>
-              <span>
-                Location: {s.location?.city || 'Unknown'}, {s.location?.country || 'Unknown'}
-                {s.location?.isp ? ` (${s.location.isp})` : ''}
-              </span>
-              <span>
-                Device: {s.device?.type} · {s.device?.os} · {s.device?.browser}
-                {s.device?.screen ? ` (${s.device.screen})` : ''}
-              </span>
-            </div>
-
-            {s.pages?.length > 0 && (
-              <div style={{ fontSize: '0.8rem', opacity: 0.85 }}>
-                Pages: {s.pages.map((p, i) => `${p.path} (${formatDuration(p.durationSec)})`).join(' → ')}
-              </div>
-            )}
-
-            {s.events?.length > 0 && (
-              <div style={{ fontSize: '0.8rem', color: '#93c5fd' }}>
-                Clicks: {s.events.map((ev) => ev.label).join(', ')}
-              </div>
-            )}
-          </div>
-        ))}
-      </div>
+        </div>
+      )}
     </section>
   );
 }
