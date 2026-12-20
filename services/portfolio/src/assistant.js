@@ -11,9 +11,65 @@ function normalizeTypos(text) {
     .replace(/\bprise\b|\bpric\b/g, 'price');
 }
 
+async function askGemini(rawMessage, projects, blogs) {
+  const apiKey = process.env.GEMINI_API_KEY?.trim();
+  if (!apiKey) return null;
+
+  const projectSummary = projects.slice(0, 8)
+    .map((p) => `- ${p.name} (${p.tag}, ${p.tech_stack}): ${p.summary}`)
+    .join('\n');
+  const blogSummary = blogs.slice(0, 4)
+    .map((b) => `- ${b.title} (${b.read_time})`)
+    .join('\n');
+
+  const systemPrompt = [
+    'You are the smart, friendly AI assistant for AV Software (founded by Ashok Kumar Varma, based in Jaipur, India).',
+    'Reply in natural human language: match the user language (Hinglish if they write Hinglish/Hindi, English if they write English).',
+    'Keep replies concise (2-4 sentences). You can answer both portfolio questions AND general/outside-portfolio questions helpfully.',
+    'Contact details: Email ak228308@gmail.com, Phone/WhatsApp +91 9636366250.',
+    projectSummary ? `Portfolio Projects:\n${projectSummary}` : '',
+    blogSummary ? `Recent Blogs:\n${blogSummary}` : ''
+  ].filter(Boolean).join('\n\n');
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 7000);
+  try {
+    const res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        signal: controller.signal,
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: systemPrompt }] },
+          contents: [{ role: 'user', parts: [{ text: rawMessage }] }],
+          generationConfig: { temperature: 0.7, maxOutputTokens: 300 }
+        })
+      }
+    );
+    if (!res.ok) return null;
+    const data = await res.json();
+    const text = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+    return text || null;
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function generateReply(rawMessage = '') {
-  const msg = normalizeTypos(String(rawMessage).trim().toLowerCase());
+  const raw = String(rawMessage).trim();
+  const msg = normalizeTypos(raw.toLowerCase());
   if (!msg) return null;
+
+  const [projects, blogs] = await Promise.all([
+    Project.find().sort({ sort_order: 1 }).limit(12).lean(),
+    Blog.find().sort({ created_at: -1 }).limit(8).lean()
+  ]);
+
+  const llmReply = await askGemini(raw, projects, blogs);
+  if (llmReply) return llmReply;
 
   if (/^(hi|hello|hey|hii+|namaste|hola|yo|hlo|hlw)\b/.test(msg)) {
     return 'Hey! Welcome to AV Software. Main Ashok ki team se hoon — aap mujhse humare Projects, Pricing, Tech Stack, ya apne naye project ke baare me kuch bhi pooch sakte hain.';
@@ -38,11 +94,6 @@ async function generateReply(rawMessage = '') {
   if (/\b(price|pricing|cost|budget|quote|charge|charges|kitna|rate|hire|paisa|paise)\b/.test(msg)) {
     return 'Pricing project ke scope par depend karti hai — ek clean portfolio/business site jaldi aur budget-friendly ban jaati hai, jabki Custom ERP ya Mobile App module-wise scope hoti hai. Aap Follow-up me apni requirement bhej dein, 24h me exact quote mil jayega.';
   }
-
-  const [projects, blogs] = await Promise.all([
-    Project.find().sort({ sort_order: 1 }).limit(12).lean(),
-    Blog.find().sort({ created_at: -1 }).limit(8).lean()
-  ]);
 
   const matchedProjects = projects.filter((p) => {
     const hay = `${p.name} ${p.tag} ${p.tech_stack} ${p.summary}`.toLowerCase();
