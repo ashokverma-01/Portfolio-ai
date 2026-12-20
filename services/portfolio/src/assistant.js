@@ -97,7 +97,7 @@ async function generateReply(rawMessage = '') {
 
   const matchedProjects = projects.filter((p) => {
     const hay = `${p.name} ${p.tag} ${p.tech_stack} ${p.summary}`.toLowerCase();
-    return msg.split(/\s+/).some((w) => w.length > 2 && hay.includes(w));
+    return msg.split(/\s+/).some((w) => w.length > 3 && hay.includes(w));
   });
 
   if (matchedProjects.length > 0) {
