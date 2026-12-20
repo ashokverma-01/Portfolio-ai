@@ -333,7 +333,13 @@ pre,
 }
 
 /* Ensure footer marquee ticker always scrolls smoothly */
+@keyframes avMarqueeScroll {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
 .marquee-track {
-  animation: marqueeScroll 26s linear infinite !important;
+  animation: avMarqueeScroll 26s linear infinite !important;
+  animation-play-state: running !important;
   will-change: transform;
 }
