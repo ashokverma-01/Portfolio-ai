@@ -22,7 +22,11 @@ function createServiceApp() {
       (req.method === 'POST' && req.path === '/chat/presence')
   }));
   app.use((req, res, next) => {
-    res.setHeader('Cache-Control', 'no-store');
+    if (req.method === 'GET' && /^\/(projects|blogs|stats)(?:\/|$)/.test(req.path)) {
+      res.setHeader('Cache-Control', 'public, max-age=30, stale-while-revalidate=120');
+    } else {
+      res.setHeader('Cache-Control', 'no-store');
+    }
     next();
   });
   return app;
