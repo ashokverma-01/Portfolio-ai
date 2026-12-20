@@ -23,6 +23,16 @@ export default function VisitorInsights({ apiRequest }) {
   const [error, setError] = React.useState('');
   const [onlyReturning, setOnlyReturning] = React.useState(false);
   const [page, setPage] = React.useState(1);
+  const [selected, setSelected] = React.useState(null);
+  const [isMobile, setIsMobile] = React.useState(() => typeof window !== 'undefined' && window.innerWidth <= 720);
+
+  React.useEffect(() => {
+    const mq = window.matchMedia('(max-width: 720px)');
+    const onChange = () => setIsMobile(mq.matches);
+    onChange();
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
 
   const load = React.useCallback(async () => {
     setLoading(true);
@@ -135,6 +145,51 @@ export default function VisitorInsights({ apiRequest }) {
         <div style={{ padding: '1.5rem', textAlign: 'center', opacity: 0.65 }}>
           No visitor sessions recorded yet. Open your portfolio site to start tracking.
         </div>
+      ) : isMobile ? (
+        <div style={{ display: 'grid', gap: '0.65rem' }}>
+          {visibleSessions.map((s) => (
+            <button
+              key={s._id || s.sessionId}
+              type="button"
+              onClick={() => setSelected(s)}
+              style={{
+                textAlign: 'left',
+                padding: '0.85rem 1rem',
+                borderRadius: '10px',
+                border: '1px solid rgba(255,255,255,0.08)',
+                background: 'rgba(255,255,255,0.02)',
+                color: 'inherit',
+                display: 'grid',
+                gap: '0.35rem',
+                cursor: 'pointer'
+              }}
+            >
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
+                  <strong>{String(s.visitorId).slice(0, 8)}</strong>
+                  <span style={{
+                    fontSize: '0.68rem',
+                    padding: '0.12rem 0.45rem',
+                    borderRadius: '999px',
+                    background: s.isReturning ? 'rgba(56, 189, 248, 0.16)' : 'rgba(34, 197, 94, 0.16)',
+                    color: s.isReturning ? '#38bdf8' : '#4ade80'
+                  }}>
+                    {s.isReturning ? `Returning #${s.visitCount}` : 'New'}
+                  </span>
+                </div>
+                <span style={{ fontSize: '0.75rem', opacity: 0.65 }}>{formatDuration(s.totalDurationSec)}</span>
+              </div>
+              <div style={{ fontSize: '0.78rem', opacity: 0.8 }}>
+                {s.source || 'Direct'} · {s.location?.city || 'Unknown'}, {s.location?.country || 'Unknown'}
+              </div>
+              <div style={{ fontSize: '0.75rem', opacity: 0.65, display: 'flex', justifyContent: 'space-between' }}>
+                <span>{s.device?.type} · {s.device?.os} · {s.device?.browser}</span>
+                <span>{formatTime(s.lastSeenAt)}</span>
+              </div>
+              <div style={{ fontSize: '0.74rem', color: '#38bdf8', marginTop: '0.15rem' }}>Tap for full details →</div>
+            </button>
+          ))}
+        </div>
       ) : (
         <div style={{ overflowX: 'auto', WebkitOverflowScrolling: 'touch', minWidth: 0, width: '100%', borderRadius: '10px', border: '1px solid rgba(255,255,255,0.08)' }}>
           <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.83rem', textAlign: 'left' }}>
@@ -151,7 +206,11 @@ export default function VisitorInsights({ apiRequest }) {
             </thead>
             <tbody>
               {visibleSessions.map((s) => (
-                <tr key={s._id || s.sessionId} style={{ borderBottom: '1px solid rgba(255,255,255,0.06)', verticalAlign: 'top' }}>
+                <tr
+                  key={s._id || s.sessionId}
+                  onClick={() => setSelected(s)}
+                  style={{ borderBottom: '1px solid rgba(255,255,255,0.06)', verticalAlign: 'top', cursor: 'pointer' }}
+                >
                   <td style={{ padding: '0.75rem 0.9rem', whiteSpace: 'nowrap' }}>
                     <div style={{ fontWeight: 600 }}>{String(s.visitorId).slice(0, 8)}</div>
                     <span style={{
@@ -209,6 +268,63 @@ export default function VisitorInsights({ apiRequest }) {
             <button type="button" className="admin-button" disabled={safePage >= totalPages} onClick={() => setPage((p) => Math.min(totalPages, p + 1))}>
               Next
             </button>
+          </div>
+        </div>
+      )}
+      {selected && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setSelected(null)}
+          style={{
+            position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.72)', zIndex: 1000,
+            display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem'
+          }}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              width: '100%', maxWidth: '540px', maxHeight: '85vh', overflowY: 'auto',
+              background: '#0b1018', border: '1px solid rgba(255,255,255,0.14)',
+              borderRadius: '14px', padding: '1.25rem', display: 'grid', gap: '0.9rem'
+            }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <div>
+                <div style={{ fontSize: '0.72rem', opacity: 0.6 }}>VISITOR DETAILS</div>
+                <h3 style={{ margin: '0.15rem 0 0' }}>Visitor {String(selected.visitorId).slice(0, 8)}</h3>
+              </div>
+              <button type="button" className="admin-button" onClick={() => setSelected(null)}>Close</button>
+            </div>
+            <div style={{ display: 'grid', gap: '0.45rem', fontSize: '0.85rem', opacity: 0.9 }}>
+              <div><strong>Status:</strong> {selected.isReturning ? `Returning (Visit #${selected.visitCount})` : 'New Visitor'}</div>
+              <div><strong>Source:</strong> {selected.source || 'Direct'}{selected.referrer ? ` (${selected.referrer})` : ''}</div>
+              <div><strong>Location:</strong> {selected.location?.city || 'Unknown'}, {selected.location?.country || 'Unknown'}{selected.location?.isp ? ` · ${selected.location.isp}` : ''}</div>
+              <div><strong>Device:</strong> {selected.device?.type} · {selected.device?.os} · {selected.device?.browser}{selected.device?.screen ? ` (${selected.device.screen})` : ''}</div>
+              <div><strong>Total Stayed:</strong> {formatDuration(selected.totalDurationSec)}</div>
+              <div><strong>Last Seen:</strong> {formatTime(selected.lastSeenAt)}</div>
+            </div>
+            {selected.pages?.length > 0 && (
+              <div style={{ borderTop: '1px solid rgba(255,255,255,0.08)', paddingTop: '0.75rem' }}>
+                <div style={{ fontSize: '0.75rem', opacity: 0.65, marginBottom: '0.4rem' }}>PAGES VISITED</div>
+                <div style={{ display: 'grid', gap: '0.3rem', fontSize: '0.82rem' }}>
+                  {selected.pages.map((p, i) => (
+                    <div key={i} style={{ display: 'flex', justifyContent: 'space-between' }}>
+                      <span>{p.path}</span>
+                      <span style={{ opacity: 0.7 }}>{formatDuration(p.durationSec)}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+            {selected.events?.length > 0 && (
+              <div style={{ borderTop: '1px solid rgba(255,255,255,0.08)', paddingTop: '0.75rem' }}>
+                <div style={{ fontSize: '0.75rem', opacity: 0.65, marginBottom: '0.4rem' }}>PROJECT / CTA CLICKS</div>
+                <div style={{ display: 'grid', gap: '0.25rem', fontSize: '0.82rem', color: '#93c5fd' }}>
+                  {selected.events.map((ev, i) => <div key={i}>• {ev.label}</div>)}
+                </div>
+              </div>
+            )}
           </div>
         </div>
       )}
