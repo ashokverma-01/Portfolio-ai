@@ -303,3 +303,31 @@ body:is(.page-home, .page-blog, .page-contact):not(.route-loading) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* Global Typography Upgrade */
+body,
+input,
+textarea,
+select,
+button {
+  font-family: 'Plus Jakarta Sans', 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+h2,
+h3,
+.work-card-body h2 {
+  font-family: 'Space Grotesk', sans-serif;
+  letter-spacing: -0.02em;
+}
+
+code,
+pre,
+.admin-eyebrow,
+.work-card-index,
+.work-card-category,
+.work-card-stack {
+  font-family: 'JetBrains Mono', 'DM Mono', monospace;
+}
