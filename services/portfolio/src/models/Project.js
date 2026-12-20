@@ -1,7 +1,7 @@
 const mongoose = require('mongoose');
 const schema = new mongoose.Schema({
   legacy_id: { type: String, default: '', index: true },
-  category: { type: String, enum: ['erp', 'webgl', 'cloud', 'fintech', 'other'], default: 'other', index: true },
+  category: { type: String, enum: ['erp', 'webgl', 'cloud', 'fintech', 'ai', 'web', 'mobile', 'other'], default: 'other', index: true },
   tag: { type: String, default: 'SYSTEM ARCHITECTURE' },
   name: { type: String, required: true, trim: true },
   summary: { type: String, required: true, trim: true },
