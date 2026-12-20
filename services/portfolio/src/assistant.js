@@ -34,24 +34,32 @@ async function askGemini(rawMessage, projects, blogs) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 7000);
   try {
-    const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        signal: controller.signal,
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: systemPrompt }] },
-          contents: [{ role: 'user', parts: [{ text: rawMessage }] }],
-          generationConfig: { temperature: 0.7, maxOutputTokens: 300 }
-        })
+    for (const model of ['gemini-2.5-flash', 'gemini-2.0-flash']) {
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal: controller.signal,
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: systemPrompt }] },
+            contents: [{ role: 'user', parts: [{ text: rawMessage }] }],
+            generationConfig: { temperature: 0.7, maxOutputTokens: 300 }
+          })
+        }
+      );
+      if (!res.ok) {
+        const errText = await res.text().catch(() => '');
+        console.warn(`[assistant] ${model} failed (${res.status}): ${errText.slice(0, 180)}`);
+        continue;
       }
-    );
-    if (!res.ok) return null;
-    const data = await res.json();
-    const text = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
-    return text || null;
-  } catch {
+      const data = await res.json();
+      const text = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+      if (text) return text;
+    }
+    return null;
+  } catch (err) {
+    console.warn(`[assistant] Gemini error: ${err.message}`);
     return null;
   } finally {
     clearTimeout(timer);
