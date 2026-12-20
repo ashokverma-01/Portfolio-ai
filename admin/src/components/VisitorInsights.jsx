@@ -57,7 +57,7 @@ export default function VisitorInsights({ apiRequest }) {
   const visibleSessions = data.sessions.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
 
   return (
-    <section className="admin-panel admin-content-panel" style={{ display: 'grid', gap: '1.25rem' }}>
+    <section className="admin-panel admin-content-panel" style={{ display: 'grid', gap: '1.25rem', minWidth: 0 }}>
       <div className="admin-panel-heading" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem' }}>
         <div>
           <span className="admin-eyebrow">TRAFFIC &amp; LEADS</span>
@@ -136,7 +136,7 @@ export default function VisitorInsights({ apiRequest }) {
           No visitor sessions recorded yet. Open your portfolio site to start tracking.
         </div>
       ) : (
-        <div style={{ overflowX: 'auto', borderRadius: '10px', border: '1px solid rgba(255,255,255,0.08)' }}>
+        <div style={{ overflowX: 'auto', WebkitOverflowScrolling: 'touch', minWidth: 0, width: '100%', borderRadius: '10px', border: '1px solid rgba(255,255,255,0.08)' }}>
           <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.83rem', textAlign: 'left' }}>
             <thead>
               <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.1)', background: 'rgba(255,255,255,0.03)', fontSize: '0.72rem', letterSpacing: '0.06em', opacity: 0.75 }}>
